@@ -75,6 +75,18 @@ def create_app(test_config=None):
             flash(f"Warehouse '{name}' created.")
         return redirect(url_for("index"))
 
+    @application.post("/warehouses/<int:warehouse_id>/delete")
+    def delete_warehouse(warehouse_id):
+        database = get_db()
+        cursor = database.execute(
+            "DELETE FROM warehouses WHERE id = ?", (warehouse_id,)
+        )
+        if cursor.rowcount == 0:
+            return "Not found", 404
+        database.commit()
+        flash("Warehouse deleted.")
+        return redirect(url_for("index"))
+
     @application.post("/warehouses/<int:warehouse_id>/<action>")
     def change_stock(warehouse_id, action):
         if action not in ("add", "remove"):

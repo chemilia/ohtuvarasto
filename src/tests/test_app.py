@@ -64,3 +64,16 @@ def test_invalid_warehouse_and_stock_input_is_rejected(client):
     )
     assert b"Enter a valid positive amount." in response.data
     assert b"0.0" in response.data
+
+
+def test_delete_warehouse_removes_it_from_listing_and_database(client, tmp_path):
+    create_warehouse(client, name="To delete")
+    create_warehouse(client, name="Keep")
+
+    response = client.post("/warehouses/1/delete", follow_redirects=True)
+
+    assert b"To delete" not in response.data
+    assert b"Keep" in response.data
+    with sqlite3.connect(tmp_path / "warehouse.sqlite3") as database:
+        warehouses = database.execute("SELECT name FROM warehouses").fetchall()
+    assert warehouses == [("Keep",)]
