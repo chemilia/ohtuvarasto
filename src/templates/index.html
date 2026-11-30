@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      <h1>Warehouse manager</h1>
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <ul class="messages">
+            {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <section>
+        <h2>Warehouses</h2>
+        {% if warehouses %}
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Stock</th><th>Maximum capacity</th><th>Update stock</th></tr>
+            </thead>
+            <tbody>
+              {% for warehouse in warehouses %}
+                <tr>
+                  <td>{{ warehouse.name }}</td>
+                  <td>{{ warehouse.stock }}</td>
+                  <td>{{ warehouse.capacity }}</td>
+                  <td>
+                    <form method="post" action="{{ url_for('change_stock', warehouse_id=warehouse.id, action='add') }}">
+                      <label>Add <input type="number" name="amount" min="0.01" step="any" required></label>
+                      <button type="submit">Add</button>
+                    </form>
+                    <form method="post" action="{{ url_for('change_stock', warehouse_id=warehouse.id, action='remove') }}">
+                      <label>Remove <input type="number" name="amount" min="0.01" step="any" required></label>
+                      <button type="submit">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p>No warehouses yet.</p>
+        {% endif %}
+      </section>
+
+      <section>
+        <h2>Create a warehouse</h2>
+        <form method="post" action="{{ url_for('create_warehouse') }}">
+          <label>Name <input type="text" name="name" required></label>
+          <label>Maximum capacity <input type="number" name="capacity" min="0" step="any" required></label>
+          <button type="submit">Create warehouse</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
